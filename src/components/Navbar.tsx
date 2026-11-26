@@ -36,8 +36,8 @@ const MENU: MenuItem[] = [
     name: "Portfolio",
     href: "/#lux-residences",
     children: [
-      { name: "KEC Madinah", href: "/#lux-residences-kec-madinah" },
       { name: "Ayn Al Khaif", href: "/#lux-residences-ayn-al-khaif" },
+      { name: "KEC Madinah", href: "/#lux-residences-kec-madinah" },
       { name: "Al Qasr", href: "/#lux-residences-al-qasr" },
     ],
   },

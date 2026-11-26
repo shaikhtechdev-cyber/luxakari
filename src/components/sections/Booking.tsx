@@ -25,8 +25,8 @@ const PROPERTIES = [
   "General Enquiry",
   "KAFD — One Bedroom Apartment",
   "KAFD — Two Bedroom Apartment",
-  "KEC Madinah — Lux Residences",
   "Ayn Al Khaif — Lux Residences",
+  "KEC Madinah — Lux Residences",
   "Al Qasr — Lux Residences",
   "Project 12 — Lux Residences",
   "Lux Drive — Transportation",
@@ -71,6 +71,7 @@ export interface BookingPrefill {
   checkIn?: string;
   checkOut?: string;
   guests?: number;
+  message?: string;
 }
 
 const PAYMENTS = ["pay-1.png", "pay-2.png", "pay-3.png", "pay-4.png", "pay-5.png", "pay-6.png"];
@@ -97,6 +98,7 @@ export default function Booking() {
         set("checkIn", d.checkIn);
         set("checkOut", d.checkOut);
         set("guests", d.guests);
+        set("message", d.message);
         (form.elements.namedItem("name") as HTMLInputElement | null)?.focus({ preventScroll: true });
       }, 50);
     }

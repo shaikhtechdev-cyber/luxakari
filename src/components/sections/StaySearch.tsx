@@ -21,36 +21,47 @@ interface Stay {
   short: boolean;
   long: boolean;
   owner: boolean;
+  /** book: stays open · interest: off-plan sales (register interest) · soon: not bookable yet */
+  status: "book" | "interest" | "soon";
+  /** small label + value above the button */
+  price: [string, string];
 }
 
+// Order matters: Ayn Al Khaif is the lead property.
 const STAYS: Stay[] = [
-  {
-    id: "kec-madinah",
-    name: "KEC Madinah",
-    bookingName: "KEC Madinah — Lux Residences",
-    area: "Madinah · Al Alyaa",
-    tag: "Short & long stay",
-    meta: "2–4 bedrooms · 101–353 sqm",
-    image: media("/images/stay-kec-madinah.jpg"),
-    city: "madinah",
-    short: true,
-    long: true,
-    owner: true,
-  },
   {
     id: "ayn-al-khaif",
     name: "Ayn Al Khaif",
     bookingName: "Ayn Al Khaif — Lux Residences",
     area: "Madinah · Haram",
     tag: "Rooftop terraces",
-    meta: "3 bedrooms · 113–223 sqm",
+    meta: "3 Beds • Penthouses",
     image: media("/images/ayn-al-khaif-front.jpg"),
     city: "madinah",
     short: true,
     long: true,
     owner: true,
+    status: "book",
+    price: ["From", "Rate on request"],
   },
   {
+    // Off-plan: for sale, completing from June 2027. Not open for stays.
+    id: "kec-madinah",
+    name: "KEC Madinah",
+    bookingName: "KEC Madinah — Lux Residences",
+    area: "Madinah · Al Alyaa",
+    tag: "Freehold Purchase",
+    meta: "2–4 bedrooms · 101–353 sqm",
+    image: media("/images/stay-kec-madinah.jpg"),
+    city: "madinah",
+    short: false,
+    long: false,
+    owner: true,
+    status: "interest",
+    price: ["Off-plan", "Completing June 2027"],
+  },
+  {
+    // Units not ready yet.
     id: "al-qasr",
     name: "Al Qasr",
     bookingName: "Al Qasr — Lux Residences",
@@ -62,6 +73,8 @@ const STAYS: Stay[] = [
     short: true,
     long: false,
     owner: true,
+    status: "soon",
+    price: ["Availability", "Opening soon"],
   },
   {
     id: "project-12",
@@ -75,6 +88,8 @@ const STAYS: Stay[] = [
     short: false,
     long: true,
     owner: false,
+    status: "book",
+    price: ["From", "Rate on request"],
   },
 ];
 
@@ -125,12 +140,18 @@ export default function StaySearch() {
   }
 
   function book(stay: Stay) {
-    const detail: BookingPrefill = {
-      property: stay.bookingName,
-      checkIn: checkIn || undefined,
-      checkOut: checkOut || undefined,
-      guests: adults + children,
-    };
+    const detail: BookingPrefill =
+      stay.status === "interest"
+        ? {
+            property: stay.bookingName,
+            message: `I'd like to register my interest in purchasing at ${stay.name} (freehold, off-plan).`,
+          }
+        : {
+            property: stay.bookingName,
+            checkIn: checkIn || undefined,
+            checkOut: checkOut || undefined,
+            guests: adults + children,
+          };
     window.dispatchEvent(new CustomEvent("luxakari:prefill-booking", { detail }));
     document.getElementById("hubspot-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -326,17 +347,28 @@ export default function StaySearch() {
                   </span>
                   <h3 className="mt-2 font-heading text-2xl font-medium text-cream">{s.name}</h3>
                   <p className="mt-1 font-body text-xs text-sand">{s.meta}</p>
-                  <div className="mt-auto flex items-end justify-between gap-3 border-t border-maroon-line pt-4">
+                  <div className="mt-auto flex flex-wrap items-end justify-between gap-3 border-t border-maroon-line pt-4">
                     <span>
-                      <span className="block font-body text-[11px] text-sand">From</span>
-                      <span className="font-body text-sm font-semibold text-cream">Rate on request</span>
+                      <span className="block font-body text-[11px] text-sand">{s.price[0]}</span>
+                      <span className="font-body text-sm font-semibold text-cream">{s.price[1]}</span>
                     </span>
-                    <button
-                      onClick={() => book(s)}
-                      className="bg-rosegold px-4 py-2.5 font-display text-[10px] font-bold uppercase tracking-[0.2em] text-maroon transition-colors hover:bg-[#d69a7c]"
-                    >
-                      Book now
-                    </button>
+                    {s.status === "soon" ? (
+                      <button
+                        type="button"
+                        disabled
+                        className="shrink-0 cursor-not-allowed border border-rosegold/50 px-4 py-2.5 font-display text-[10px] font-bold uppercase tracking-[0.2em] text-rosegold/80"
+                      >
+                        Coming Soon
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => book(s)}
+                        className="shrink-0 bg-rosegold px-4 py-2.5 font-display text-[10px] font-bold uppercase tracking-[0.2em] text-maroon transition-colors hover:bg-[#d69a7c]"
+                      >
+                        {s.status === "interest" ? "Register Your Interest" : "Book now"}
+                      </button>
+                    )}
                   </div>
                 </div>
               </motion.article>

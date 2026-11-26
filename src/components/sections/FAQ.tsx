@@ -8,7 +8,7 @@ import SectionHeading from "@/components/SectionHeading";
 const FAQS: { q: string; a: string }[] = [
   {
     q: "Where are Luxakari residences located?",
-    a: "All of our residences are in Madinah, within the Haram Boundary: KEC Madinah in the Al Alyaa project at Knowledge Economic City, Ayn Al Khaif, Al Qasr and Project 12.",
+    a: "All of our residences are in Madinah, within the Haram Boundary: Ayn Al Khaif, KEC Madinah in the Al Alyaa project at Knowledge Economic City (off-plan, for purchase), Al Qasr (coming soon) and Project 12.",
   },
   {
     q: "How do I book a stay?",

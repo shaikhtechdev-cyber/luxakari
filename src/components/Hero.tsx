@@ -31,7 +31,7 @@ export default function Hero() {
       <div className="absolute inset-0 -z-10">
         {reduce ? (
           <img
-            src={media("/images/hero-poster.jpg")}
+            src={media("/images/hero-v3-poster.jpg")}
             alt=""
             className="h-full w-full object-cover object-center"
           />
@@ -42,12 +42,12 @@ export default function Hero() {
             muted
             playsInline
             preload="metadata"
-            poster={media("/images/hero-poster.jpg")}
+            poster={media("/images/hero-v3-poster.jpg")}
             aria-hidden="true"
             className="h-full w-full object-cover object-center"
           >
-            <source media="(min-width: 768px)" src={media("/videos/hero-1080.mp4")} type="video/mp4" />
-            <source src={media("/videos/hero-720.mp4")} type="video/mp4" />
+            <source media="(min-width: 768px)" src={media("/videos/hero-v3-1080.mp4")} type="video/mp4" />
+            <source src={media("/videos/hero-v3-720.mp4")} type="video/mp4" />
           </video>
         )}
         <div className="absolute inset-0 bg-gradient-to-r from-maroon/90 via-maroon/65 to-maroon/25" />
@@ -126,8 +126,8 @@ export default function Hero() {
               className="mt-10 grid max-w-md grid-cols-3 gap-6 border-t border-cream/20 pt-6"
             >
               {[
-                { n: "92", l: "KEC Residences" },
                 { n: "56", l: "Ayn Al Khaif" },
+                { n: "92", l: "KEC Residences" },
                 { n: "60", l: "Al Qasr Units" },
               ].map((s) => (
                 <div key={s.l}>

@@ -6,6 +6,7 @@ import { MapPin, ArrowUpRight } from "lucide-react";
 import Reveal from "@/components/Reveal";
 import SectionHeading from "@/components/SectionHeading";
 import { media } from "@/lib/media";
+import type { BookingPrefill } from "./Booking";
 
 interface Residence {
   id: string;
@@ -17,25 +18,12 @@ interface Residence {
   /** portrait render: show the whole building over a blurred fill instead of cropping */
   contain?: boolean;
   bullets: string[];
+  /** book: open for stays · interest: off-plan sales · soon: not bookable yet */
+  cta: "book" | "interest" | "soon";
 }
 
+// Order matters: Ayn Al Khaif is the lead property.
 const RESIDENCES: Residence[] = [
-  {
-    id: "kec-madinah",
-    name: "KEC Madinah",
-    location: "Madinah • Saudi Arabia",
-    image: media("/images/stay-kec-madinah.jpg"),
-    ratio: "16 / 9",
-    bullets: [
-      "92 premium serviced residences in the Al Aya project, Knowledge Economic City (KEC), professionally managed for short- to long-term rentals.",
-      "Available as 2, 3 and 4-bedroom apartments plus 4-bedroom penthouses ranging from 101 sqm to 353 sqm — many with maid's suites, private balconies and generous terraces.",
-      "Fully furnished residences with quality finishes, housekeeping, maintenance and Luxakari's dedicated concierge and guest services — plus an Owner Stay Program allowing personal use alongside rental income.",
-      "Prime location within the Haram Boundary: 7 minutes from Masjid an-Nabawi and 2 minutes from the Haramain High-Speed Rail Station, with convenient access to Quba, Mount Uhud, retail destinations and Prince Mohammad bin Abdulaziz International Airport.",
-      "Ideally located 200m from the Al Mutqa Almadiniah Mall, a new retail and lifestyle destination in KEC.",
-      "Residents enjoy reception, a large lobby, segregated fitness and swimming facilities, a guest majlis and indoor gardens within a masterplanned district of parks, schools, retail and world-class hospitality.",
-      "A strong investment opportunity supported by limited supply within the Haram Boundary and Madinah's continued growth.",
-    ],
-  },
   {
     id: "ayn-al-khaif",
     name: "Ayn Al Khaif",
@@ -43,6 +31,7 @@ const RESIDENCES: Residence[] = [
     image: media("/images/ayn-al-khaif-front.jpg"),
     ratio: "16 / 9",
     contain: true,
+    cta: "book",
     bullets: [
       "56 premium three-bedroom serviced residences in the Ayn Al Khaif area of Madinah, professionally managed for short- to long-term rentals.",
       "Available in 113 sqm, 183.81 sqm and 223.35 sqm duplex penthouse layouts with private rooftop terraces designed for both lifestyle and investment.",
@@ -53,11 +42,30 @@ const RESIDENCES: Residence[] = [
     ],
   },
   {
+    id: "kec-madinah",
+    name: "KEC Madinah",
+    location: "Madinah • Saudi Arabia",
+    image: media("/images/stay-kec-madinah.jpg"),
+    ratio: "16 / 9",
+    cta: "interest",
+    bullets: [
+      "Off-plan freehold residences for purchase, with completion from June 2027 onwards.",
+      "92 premium serviced residences in the Al Aya project, Knowledge Economic City (KEC), professionally managed for short- to long-term rentals.",
+      "Available as 2, 3 and 4-bedroom apartments plus 4-bedroom penthouses ranging from 101 sqm to 353 sqm — many with maid's suites, private balconies and generous terraces.",
+      "Fully furnished residences with quality finishes, housekeeping, maintenance and Luxakari's dedicated concierge and guest services — plus an Owner Stay Program allowing personal use alongside rental income.",
+      "Prime location within the Haram Boundary: 7 minutes from Masjid an-Nabawi and 2 minutes from the Haramain High-Speed Rail Station, with convenient access to Quba, Mount Uhud, retail destinations and Prince Mohammad bin Abdulaziz International Airport.",
+      "Ideally located 200m from the Al Mutqa Almadiniah Mall, a new retail and lifestyle destination in KEC.",
+      "Residents enjoy reception, a large lobby, segregated fitness and swimming facilities, a guest majlis and indoor gardens within a masterplanned district of parks, schools, retail and world-class hospitality.",
+      "A strong investment opportunity supported by limited supply within the Haram Boundary and Madinah's continued growth.",
+    ],
+  },
+  {
     id: "al-qasr",
     name: "Al Qasr",
     location: "Madinah • Saudi Arabia",
     image: media("/images/al-qasr-front.jpg"),
     ratio: "1447 / 1087",
+    cta: "soon",
     bullets: [
       "60 premium two-bedroom serviced residences in the Al Qasr area of Madinah, professionally managed by Luxakari for short- to mid-term rentals.",
       "Fully furnished in 76.56 sqm and 84.03 sqm layouts designed for comfortable living and long-term investment.",
@@ -71,6 +79,18 @@ const RESIDENCES: Residence[] = [
 
 export default function Residences() {
   const [active, setActive] = useState(0);
+
+  // Pre-select this residence in the booking form (the link itself scrolls there).
+  function enquire(r: Residence) {
+    const detail: BookingPrefill = {
+      property: `${r.name} — Lux Residences`,
+      message:
+        r.cta === "interest"
+          ? `I'd like to register my interest in purchasing at ${r.name} (freehold, off-plan).`
+          : undefined,
+    };
+    window.dispatchEvent(new CustomEvent("luxakari:prefill-booking", { detail }));
+  }
 
   // The Portfolio menu links to #lux-residences-<id>: open that residence's tab
   // when the page loads with that hash or the hash changes.
@@ -164,14 +184,17 @@ export default function Residences() {
                   className={`relative h-full w-full ${RESIDENCES[active].contain ? "object-contain" : "object-cover"}`}
                 />
               </div>
-              <motion.a
-                href="#hubspot-form"
-                whileHover={{ scale: 1.06, rotate: 8 }}
-                className="absolute -bottom-5 right-5 flex h-11 w-11 items-center justify-center rounded-full sm:-bottom-6 sm:right-8 sm:h-14 sm:w-14 bg-gold-gradient text-wine-deepest shadow-[0_16px_40px_-10px_rgba(201,138,107,0.8)]"
-                aria-label="Enquire about this residence"
-              >
-                <ArrowUpRight className="h-6 w-6" />
-              </motion.a>
+              {RESIDENCES[active].cta !== "soon" && (
+                <motion.a
+                  href="#hubspot-form"
+                  onClick={() => enquire(RESIDENCES[active])}
+                  whileHover={{ scale: 1.06, rotate: 8 }}
+                  className="absolute -bottom-5 right-5 flex h-11 w-11 items-center justify-center rounded-full sm:-bottom-6 sm:right-8 sm:h-14 sm:w-14 bg-gold-gradient text-wine-deepest shadow-[0_16px_40px_-10px_rgba(201,138,107,0.8)]"
+                  aria-label="Enquire about this residence"
+                >
+                  <ArrowUpRight className="h-6 w-6" />
+                </motion.a>
+              )}
             </div>
 
             <div>
@@ -196,9 +219,18 @@ export default function Residences() {
                 ))}
               </ul>
               <Reveal index={6} className="mt-9">
-                <a href="#hubspot-form" className="btn-cream btn-shine">
-                  Book Now
-                </a>
+                {RESIDENCES[active].cta === "soon" ? (
+                  <span
+                    aria-disabled="true"
+                    className="btn-outline inline-flex cursor-not-allowed opacity-70 hover:!translate-y-0 hover:!bg-transparent"
+                  >
+                    Coming Soon
+                  </span>
+                ) : (
+                  <a href="#hubspot-form" onClick={() => enquire(RESIDENCES[active])} className="btn-cream btn-shine">
+                    {RESIDENCES[active].cta === "interest" ? "Register Your Interest" : "Book Now"}
+                  </a>
+                )}
               </Reveal>
             </div>
           </motion.div>
