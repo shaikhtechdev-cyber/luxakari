@@ -88,7 +88,7 @@ export default function Navbar() {
                 width={1152}
                 height={484}
                 priority
-                className="hidden h-[60px] w-auto lg:block"
+                className="hidden h-12 w-auto lg:block"
               />
               <span className="flex items-center gap-3 lg:hidden">
                 <Image
@@ -97,9 +97,9 @@ export default function Navbar() {
                   width={248}
                   height={525}
                   priority
-                  className="h-11 w-auto"
+                  className="h-9 w-auto"
                 />
-                <span className="font-heading text-lg font-medium tracking-[0.3em] text-champagne">LUXAKARI</span>
+                <span className="font-heading text-base font-medium tracking-[0.3em] text-champagne">LUXAKARI</span>
               </span>
             </Link>
 
