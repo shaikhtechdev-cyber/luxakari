@@ -40,7 +40,7 @@ const STAYS: Stay[] = [
     city: "madinah",
     short: true,
     long: true,
-    owner: true,
+    owner: false,
     status: "book",
     price: ["From", "Rate on request"],
   },
@@ -72,9 +72,9 @@ const STAYS: Stay[] = [
     city: "madinah",
     short: true,
     long: false,
-    owner: true,
+    owner: false,
     status: "soon",
-    price: ["Availability", "Opening soon"],
+    price: ["Stays", "Opening 2027"],
   },
   {
     id: "project-12",
@@ -358,7 +358,7 @@ export default function StaySearch() {
                         disabled
                         className="shrink-0 cursor-not-allowed border border-rosegold/50 px-4 py-2.5 font-display text-[10px] font-bold uppercase tracking-[0.2em] text-rosegold/80"
                       >
-                        Coming Soon
+                        Book Your Stay in 2027
                       </button>
                     ) : (
                       <button

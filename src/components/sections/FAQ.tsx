@@ -8,7 +8,7 @@ import SectionHeading from "@/components/SectionHeading";
 const FAQS: { q: string; a: string }[] = [
   {
     q: "Where are Luxakari residences located?",
-    a: "All of our residences are in Madinah, within the Haram Boundary: Ayn Al Khaif, KEC Madinah in the Al Alyaa project at Knowledge Economic City (off-plan, for purchase), Al Qasr (coming soon) and Project 12.",
+    a: "All of our residences are in Madinah, within the Haram Boundary: Ayn Al Khaif, KEC Madinah in the Al Alyaa project at Knowledge Economic City (off-plan, for purchase), Al Qasr (opening for stays in 2027) and Project 12.",
   },
   {
     q: "How do I book a stay?",
@@ -36,11 +36,11 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "What is the Owner Stay Program?",
-    a: "It lets owners use their residence personally while Luxakari manages it for rental income the rest of the time.",
+    a: "Available to buyers at KEC Madinah, it lets owners use their residence personally while Luxakari manages it for rental income the rest of the time.",
   },
   {
-    q: "I'm interested in investing. Who do I speak to?",
-    a: "Send us a message through the contact form at the bottom of this page and our team will get back to you about available residences and our management model.",
+    q: "Which residences are for sale?",
+    a: "Only KEC Madinah is for sale, as off-plan freehold residences completing from June 2027. Ayn Al Khaif, Al Qasr and Project 12 are available for stays only. Use the contact form at the bottom of this page to register your interest in KEC.",
   },
 ];
 

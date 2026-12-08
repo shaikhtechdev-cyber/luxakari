@@ -34,11 +34,9 @@ const RESIDENCES: Residence[] = [
     cta: "book",
     bullets: [
       "56 premium three-bedroom serviced residences in the Ayn Al Khaif area of Madinah, professionally managed for short- to long-term rentals.",
-      "Available in 113 sqm, 183.81 sqm and 223.35 sqm duplex penthouse layouts with private rooftop terraces designed for both lifestyle and investment.",
+      "Available in 113 sqm, 183.81 sqm and 223.35 sqm duplex penthouse layouts with private rooftop terraces.",
       "Prime location within the Haram Boundary with convenient access to Masjid an-Nabawi, major road networks, schools, universities, healthcare facilities, retail destinations and public transportation — residents benefit from a private shuttle service to all five daily prayers at Masjid an-Nabawi.",
       "Fully furnished residences featuring quality finishes, housekeeping, maintenance and Luxakari's dedicated concierge and guest services for a seamless living experience.",
-      "Owner Stay Program allows owners to enjoy personal use of their residence while benefiting from rental income opportunities.",
-      "Strong investment opportunity supported by limited residential supply within the Haram Boundary, year-round demand and Madinah's continued growth.",
     ],
   },
   {
@@ -68,11 +66,10 @@ const RESIDENCES: Residence[] = [
     cta: "soon",
     bullets: [
       "60 premium two-bedroom serviced residences in the Al Qasr area of Madinah, professionally managed by Luxakari for short- to mid-term rentals.",
-      "Fully furnished in 76.56 sqm and 84.03 sqm layouts designed for comfortable living and long-term investment.",
+      "Fully furnished in 76.56 sqm and 84.03 sqm layouts designed for comfortable, refined stays.",
       "Prime location within the Haram Boundary with easy access to Masjid an-Nabawi, major road networks, educational institutions, healthcare facilities, retail destinations and public transportation — plus a private shuttle service to all five daily prayers at Masjid an-Nabawi.",
       "Fully managed serviced residences with quality finishes, housekeeping, maintenance, concierge services and Luxakari's hospitality-driven management platform.",
-      "Owner Stay Program offers owners personal usage while generating income through professional rental management.",
-      "Attractive investment opportunity supported by limited residential supply within the Haram Boundary, strong year-round demand and Luxakari's serviced residence model.",
+      "Opening for stays in 2027.",
     ],
   },
 ];
@@ -224,7 +221,7 @@ export default function Residences() {
                     aria-disabled="true"
                     className="btn-outline inline-flex cursor-not-allowed opacity-70 hover:!translate-y-0 hover:!bg-transparent"
                   >
-                    Coming Soon
+                    Book Your Stay in 2027
                   </span>
                 ) : (
                   <a href="#hubspot-form" onClick={() => enquire(RESIDENCES[active])} className="btn-cream btn-shine">
