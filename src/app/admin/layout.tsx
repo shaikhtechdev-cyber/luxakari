@@ -8,6 +8,7 @@ import { authOptions } from "@/lib/auth";
 import { isAdminRole } from "@/lib/admin";
 import { media } from "@/lib/media";
 import SignOutButton from "@/components/admin/SignOutButton";
+import AdminTabs from "@/components/admin/AdminTabs";
 
 export const metadata: Metadata = {
   title: "Admin — Luxakari Hospitality Group",
@@ -49,6 +50,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </div>
         </div>
       </header>
+
+      {allowed && <AdminTabs />}
 
       {allowed ? (
         <main className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:px-10 lg:py-12">{children}</main>
