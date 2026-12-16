@@ -9,6 +9,7 @@ export interface IMasconLead {
   familySize: string;
   umrahTiming: string;
   withFamily: string;
+  bedrooms: string;
   luckyDraw: boolean;
   consentAccurate: boolean;
   consentTerms: boolean;
@@ -28,6 +29,8 @@ const masconLeadSchema = new Schema<IMasconLead>(
     familySize: { type: String, required: true },
     umrahTiming: { type: String, required: true },
     withFamily: { type: String, required: true },
+    // Added after launch, so early entries have no answer.
+    bedrooms: { type: String, default: "" },
     luckyDraw: { type: Boolean, required: true },
     consentAccurate: { type: Boolean, required: true },
     consentTerms: { type: Boolean, required: true },

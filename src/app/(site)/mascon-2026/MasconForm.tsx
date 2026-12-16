@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
-import { FAMILY_SIZES, UMRAH_TIMING, WITH_FAMILY } from "@/lib/mascon";
+import { BEDROOMS, FAMILY_SIZES, UMRAH_TIMING, WITH_FAMILY } from "@/lib/mascon";
 
 const LABEL = "mb-2 block font-display text-[10px] font-semibold uppercase tracking-[0.25em] text-gold-dark";
 
@@ -29,6 +29,7 @@ export default function MasconForm({ countries }: { countries: string[] }) {
           familySize: f.get("familySize"),
           umrahTiming: f.get("umrahTiming"),
           withFamily: f.get("withFamily"),
+          bedrooms: f.get("bedrooms"),
           luckyDraw: checked("luckyDraw"),
           consentAccurate: checked("consentAccurate"),
           consentTerms: checked("consentTerms"),
@@ -114,13 +115,14 @@ export default function MasconForm({ countries }: { countries: string[] }) {
           />
           <Choices name="umrahTiming" question="7. When are you planning to perform Umrah? *" options={UMRAH_TIMING} />
           <Choices name="withFamily" question="8. Are you planning to travel with your family? *" options={WITH_FAMILY} />
+          <Choices name="bedrooms" question="9. Which residence size are you interested in? *" options={BEDROOMS} />
         </div>
       </Section>
 
       <Section n="3" title="Lucky Draw Confirmation">
         <fieldset>
           <legend className="mb-4 text-sm font-semibold text-maroon-ink">
-            9. Would you like to participate in the Luxakari Family Umrah / Lux Ziyara Lucky Draw? *
+            10. Would you like to participate in the Luxakari Family Umrah / Lux Ziyara Lucky Draw? *
           </legend>
           <Check name="luckyDraw">Yes, count me in!</Check>
         </fieldset>

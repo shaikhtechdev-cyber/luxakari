@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
-import { FAMILY_SIZES, UMRAH_TIMING, WITH_FAMILY } from "@/lib/mascon";
+import { BEDROOMS, FAMILY_SIZES, UMRAH_TIMING, WITH_FAMILY } from "@/lib/mascon";
 import { MasconLead } from "@/models/MasconLead";
 
 export const runtime = "nodejs";
@@ -27,6 +27,7 @@ export async function POST(request: Request) {
       familySize: oneOf(body.familySize, FAMILY_SIZES),
       umrahTiming: oneOf(body.umrahTiming, UMRAH_TIMING),
       withFamily: oneOf(body.withFamily, WITH_FAMILY),
+      bedrooms: oneOf(body.bedrooms, BEDROOMS),
       luckyDraw: body.luckyDraw === true,
       consentAccurate: body.consentAccurate === true,
       consentTerms: body.consentTerms === true,
@@ -39,7 +40,7 @@ export async function POST(request: Request) {
     if (!EMAIL.test(lead.email)) {
       return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
     }
-    if (!lead.familySize || !lead.umrahTiming || !lead.withFamily) {
+    if (!lead.familySize || !lead.umrahTiming || !lead.withFamily || !lead.bedrooms) {
       return NextResponse.json({ error: "Please answer all the Umrah & family travel questions." }, { status: 400 });
     }
     if (!lead.luckyDraw || !lead.consentAccurate || !lead.consentTerms || !lead.consentContact) {

@@ -26,14 +26,14 @@ export async function GET(request: NextRequest) {
 
   const header = [
     "Received", "Full name", "Email", "WhatsApp / Contact", "Country", "City",
-    "Family members", "Umrah timing", "Travelling with family", "Lucky draw",
+    "Family members", "Umrah timing", "Travelling with family", "Interested in", "Lucky draw",
     "Info accurate", "Agreed T&Cs", "Agreed to contact",
   ];
   const lines = rows.map((r) =>
     [
       new Date(r.createdAt).toISOString(),
       r.name, r.email, r.phone, r.country, r.city,
-      r.familySize, r.umrahTiming, r.withFamily, yes(r.luckyDraw),
+      r.familySize, r.umrahTiming, r.withFamily, r.bedrooms || "Not asked", yes(r.luckyDraw),
       yes(r.consentAccurate), yes(r.consentTerms), yes(r.consentContact),
     ]
       .map(cell)

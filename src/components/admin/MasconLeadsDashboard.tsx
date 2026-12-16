@@ -2,7 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, Download, Loader2, RefreshCw, Search, Trash2 } from "lucide-react";
-import { UMRAH_TIMING } from "@/lib/mascon";
+import { BEDROOMS, UMRAH_TIMING } from "@/lib/mascon";
 import { formatDate } from "./format";
 
 interface Lead {
@@ -15,6 +15,7 @@ interface Lead {
   familySize: string;
   umrahTiming: string;
   withFamily: string;
+  bedrooms?: string;
   luckyDraw: boolean;
   consentAccurate: boolean;
   consentTerms: boolean;
@@ -36,6 +37,7 @@ export default function MasconLeadsDashboard() {
   const [query, setQuery] = useState(""); // debounced
   const [country, setCountry] = useState("");
   const [timing, setTiming] = useState("");
+  const [bedrooms, setBedrooms] = useState("");
   const [page, setPage] = useState(1);
   const [data, setData] = useState<ListResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -48,15 +50,16 @@ export default function MasconLeadsDashboard() {
     return () => clearTimeout(t);
   }, [q]);
 
-  useEffect(() => setPage(1), [query, country, timing]);
+  useEffect(() => setPage(1), [query, country, timing, bedrooms]);
 
   const params = useCallback(() => {
     const p = new URLSearchParams();
     if (query) p.set("q", query);
     if (country) p.set("country", country);
     if (timing) p.set("timing", timing);
+    if (bedrooms) p.set("bedrooms", bedrooms);
     return p;
-  }, [query, country, timing]);
+  }, [query, country, timing, bedrooms]);
 
   const load = useCallback(async () => {
     const id = ++reqId.current;
@@ -93,7 +96,7 @@ export default function MasconLeadsDashboard() {
 
   const stats = data?.stats;
   const pages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
-  const filtered = Boolean(query || country || timing);
+  const filtered = Boolean(query || country || timing || bedrooms);
 
   const CARDS = [
     { label: "Total entries", value: stats?.all },
@@ -125,8 +128,8 @@ export default function MasconLeadsDashboard() {
       </div>
 
       {/* Toolbar */}
-      <div className="mt-8 flex flex-col gap-3 md:flex-row md:items-center">
-        <label className="relative flex-1">
+      <div className="mt-8 flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
+        <label className="relative flex-1 md:min-w-[18rem]">
           <span className="sr-only">Search leads</span>
           <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-taupe" />
           <input
@@ -151,6 +154,15 @@ export default function MasconLeadsDashboard() {
               {t}
             </option>
           ))}
+        </select>
+        <select value={bedrooms} onChange={(e) => setBedrooms(e.target.value)} aria-label="Filter by bedroom interest" className="input-field !rounded-none md:!w-56">
+          <option value="">Any bedrooms</option>
+          {BEDROOMS.map((b) => (
+            <option key={b} value={b}>
+              {b}
+            </option>
+          ))}
+          <option value="none">Not asked (early entries)</option>
         </select>
         <div className="flex gap-3">
           <button onClick={() => void load()} className="btn-outline !px-4 !py-3" aria-label="Refresh">
@@ -191,6 +203,7 @@ export default function MasconLeadsDashboard() {
                   <th className="px-5 py-4 font-semibold">Location</th>
                   <th className="px-5 py-4 font-semibold">Family</th>
                   <th className="px-5 py-4 font-semibold">Umrah timing</th>
+                  <th className="px-5 py-4 font-semibold">Interested in</th>
                   <th className="w-10 px-5 py-4" />
                 </tr>
               </thead>
@@ -211,13 +224,14 @@ export default function MasconLeadsDashboard() {
                       <td className="px-5 py-4">{[l.city, l.country].filter(Boolean).join(", ")}</td>
                       <td className="whitespace-nowrap px-5 py-4">{l.familySize}</td>
                       <td className="whitespace-nowrap px-5 py-4">{l.umrahTiming}</td>
+                      <td className="whitespace-nowrap px-5 py-4">{l.bedrooms || <span className="text-taupe">—</span>}</td>
                       <td className="px-5 py-4">
                         <ChevronDown className={`h-4 w-4 text-taupe transition-transform ${open === l._id ? "rotate-180" : ""}`} />
                       </td>
                     </tr>
                     {open === l._id && (
                       <tr className="border-b border-maroon/10 bg-white">
-                        <td colSpan={6} className="px-5 py-5">
+                        <td colSpan={7} className="px-5 py-5">
                           <Details lead={l} onDelete={() => void remove(l)} />
                         </td>
                       </tr>
@@ -238,7 +252,8 @@ export default function MasconLeadsDashboard() {
                     </span>
                     <span className="mt-1 block text-sm text-warmbrown">{[l.city, l.country].filter(Boolean).join(", ")}</span>
                     <span className="mt-1 block text-xs text-taupe">
-                      {l.familySize} · {l.umrahTiming} · {formatDate(l.createdAt)}
+                      {l.familySize} · {l.umrahTiming}
+                      {l.bedrooms ? ` · ${l.bedrooms}` : ""} · {formatDate(l.createdAt)}
                     </span>
                   </button>
                   {open === l._id && (
@@ -292,6 +307,7 @@ function Details({ lead: l, onDelete }: { lead: Lead; onDelete: () => void }) {
     ["Family members", l.familySize],
     ["Umrah timing", l.umrahTiming],
     ["Travelling with family", l.withFamily],
+    ["Interested in", l.bedrooms || "Not asked (entered before this question)"],
     ["Lucky draw", l.luckyDraw ? "Yes, count me in" : "No"],
     [
       "Agreements",
