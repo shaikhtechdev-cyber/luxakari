@@ -113,7 +113,7 @@ export default function MasconLeadsDashboard() {
           <h1 className="font-heading text-3xl text-maroon-ink sm:text-4xl">MASCON Leads</h1>
           <div className="divider-gold mt-5 w-20" />
         </div>
-        <a href="/mascon-2026" target="_blank" rel="noreferrer" className="text-sm text-taupe underline-offset-4 hover:text-maroon-ink hover:underline">
+        <a href="/events/mascon2026" target="_blank" rel="noreferrer" className="text-sm text-taupe underline-offset-4 hover:text-maroon-ink hover:underline">
           Open the public form ↗
         </a>
       </div>
