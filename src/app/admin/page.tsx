@@ -2,9 +2,11 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { bookingScope, getAdmin, leadScope } from "@/lib/admin";
 import { REGIONS, REGION_LABEL, can, type Access } from "@/lib/rbac";
+import { ISNA_HOT_STAGES } from "@/lib/isna";
 import { BEDROOMS, UMRAH_TIMING } from "@/lib/mascon";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Booking } from "@/models/Booking";
+import { IsnaLead } from "@/models/IsnaLead";
 import { MasconLead } from "@/models/MasconLead";
 import StatusBadge from "@/components/admin/StatusBadge";
 import { formatDate } from "@/components/admin/format";
@@ -33,6 +35,7 @@ async function load(access: Access) {
     bookingsTotal, bookingsWeek, bookingsByStatus, bookingsByProperty, recentBookings,
     leadsTotal, leadsDay, leadsWeek, leadsByBedrooms, leadsByTiming, leadsByCountry, recentLeads,
     leadsByRegion, leadsUnassigned,
+    isnaTotal, isnaHigh, isnaHot, isnaMissing,
   ] = await Promise.all([
     Booking.countDocuments(b),
     Booking.countDocuments({ ...b, createdAt: { $gte: weekAgo } }),
@@ -49,6 +52,10 @@ async function load(access: Access) {
     MasconLead.aggregate<Row>(count(l, "region")),
     // Super Admin: no region yet. Region staff: nobody assigned yet.
     MasconLead.countDocuments(access.region ? { region: access.region, assignedTo: null } : { region: null }),
+    IsnaLead.countDocuments(l),
+    IsnaLead.countDocuments({ ...l, priority: "high" }),
+    IsnaLead.countDocuments({ ...l, stage: { $in: ISNA_HOT_STAGES } }),
+    IsnaLead.countDocuments({ $and: [l, { $or: [{ needsContact: true }, { email: "" }, { phone: "" }] }] }),
   ]);
 
   const status = Object.fromEntries(bookingsByStatus.map((r) => [r._id, r.n])) as Partial<Record<BookingStatus, number>>;
@@ -83,6 +90,7 @@ async function load(access: Access) {
       unassigned: leadsUnassigned,
       recent: recentLeads,
     },
+    isna: { total: isnaTotal, high: isnaHigh, hot: isnaHot, missing: isnaMissing },
   };
 }
 
@@ -92,7 +100,7 @@ export default async function AdminOverview() {
   if (!admin) return null;
   const { access } = admin;
 
-  const { bookings, leads } = await load(access);
+  const { bookings, leads, isna } = await load(access);
   const first = access.name.split(" ")[0];
   const showBookings = can(access, "bookings.view");
   const isAgent = access.role === "agent";
@@ -122,6 +130,14 @@ export default async function AdminOverview() {
           />
         )}
         <Stat label="Umrah within 3 months" value={leads.soon} />
+      </Group>
+
+      {/* ISNA pipeline */}
+      <Group title={isAgent ? "My ISNA Leads" : "ISNA 2027 Pipeline"} href="/admin/isna">
+        <Stat label={isAgent ? "Assigned to me" : "All contacts"} value={isna.total} />
+        <Stat label="High priority" value={isna.high} highlight={isna.high > 0} />
+        <Stat label="Availability → deposit" value={isna.hot} />
+        <Stat label="Missing phone / email" value={isna.missing} />
       </Group>
 
       {/* Bookings */}

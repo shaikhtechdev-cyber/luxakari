@@ -29,7 +29,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     ? [
         "overview",
         ...(can(access, "bookings.view") ? (["bookings"] as const) : []),
-        ...(can(access, "leads.view") ? (["mascon"] as const) : []),
+        ...(can(access, "leads.view") ? (["mascon", "isna"] as const) : []),
         ...(can(access, "users.manage") ? (["users"] as const) : []),
       ]
     : [];

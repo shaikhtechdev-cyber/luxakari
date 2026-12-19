@@ -72,6 +72,8 @@ export type Permission =
   | "bookings.delete"
   | "leads.view"
   | "leads.comment"
+  | "leads.edit"
+  | "leads.create"
   | "leads.assignRegion"
   | "leads.assignPerson"
   | "leads.export"
@@ -80,14 +82,14 @@ export type Permission =
 const PERMISSIONS: Record<Role, readonly Permission[]> = {
   super_admin: [
     "users.manage", "bookings.view", "bookings.edit", "bookings.delete",
-    "leads.view", "leads.comment", "leads.assignRegion", "leads.assignPerson", "leads.export", "leads.delete",
+    "leads.view", "leads.comment", "leads.edit", "leads.create", "leads.assignRegion", "leads.assignPerson", "leads.export", "leads.delete",
   ],
   region_admin: [
     "users.manage", "bookings.view", "bookings.edit",
-    "leads.view", "leads.comment", "leads.assignPerson", "leads.export",
+    "leads.view", "leads.comment", "leads.edit", "leads.create", "leads.assignPerson", "leads.export",
   ],
-  team: ["bookings.view", "bookings.edit", "leads.view", "leads.comment"],
-  agent: ["leads.view", "leads.comment"],
+  team: ["bookings.view", "bookings.edit", "leads.view", "leads.comment", "leads.edit", "leads.create"],
+  agent: ["leads.view", "leads.comment", "leads.edit"],
 };
 
 export function can(access: Pick<Access, "role"> | null | undefined, permission: Permission): boolean {

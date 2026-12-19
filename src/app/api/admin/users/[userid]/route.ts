@@ -5,6 +5,7 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { ROLE_TO_AMANAVEST_TYPE, canManage, isRegion, isRole, needsRegion, type Region, type Role } from "@/lib/rbac";
 import { tempPassword } from "@/lib/staff";
 import { AccessGrant } from "@/models/AccessGrant";
+import { IsnaLead } from "@/models/IsnaLead";
 import { MasconLead } from "@/models/MasconLead";
 import { StaffUser } from "@/models/StaffUser";
 
@@ -48,7 +49,10 @@ export async function PATCH(request: Request, { params }: { params: { userid: st
     await StaffUser.updateOne({ userid: grant.userid }, { type: ROLE_TO_AMANAVEST_TYPE[role], updateby: access.userid, updateat: new Date() });
   }
   if (regionChanged || !grant.active) {
-    await MasconLead.updateMany({ "assignedTo.userid": grant.userid }, { $set: { assignedTo: null } });
+    await Promise.all([
+      MasconLead.updateMany({ "assignedTo.userid": grant.userid }, { $set: { assignedTo: null } }),
+      IsnaLead.updateMany({ "assignedTo.userid": grant.userid }, { $set: { assignedTo: null } }),
+    ]);
   }
 
   let newPassword: string | undefined;

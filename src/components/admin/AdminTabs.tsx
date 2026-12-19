@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarCheck, LayoutDashboard, UserCog, Users } from "lucide-react";
+import { CalendarCheck, Handshake, LayoutDashboard, UserCog, Users } from "lucide-react";
 
-export type AdminLink = "overview" | "bookings" | "mascon" | "users";
+export type AdminLink = "overview" | "bookings" | "mascon" | "isna" | "users";
 
 const LINKS: Record<AdminLink, { href: string; label: string; icon: typeof Users }> = {
   overview: { href: "/admin", label: "Overview", icon: LayoutDashboard },
   bookings: { href: "/admin/bookings", label: "Bookings", icon: CalendarCheck },
   mascon: { href: "/admin/mascon", label: "MASCON Leads", icon: Users },
+  isna: { href: "/admin/isna", label: "ISNA 2027", icon: Handshake },
   users: { href: "/admin/users", label: "Users & Access", icon: UserCog },
 };
 
