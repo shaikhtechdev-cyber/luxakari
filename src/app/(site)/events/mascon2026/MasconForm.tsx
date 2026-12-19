@@ -9,6 +9,8 @@ const LABEL = "mb-2 block font-display text-[10px] font-semibold uppercase track
 export default function MasconForm({ countries }: { countries: string[] }) {
   const [state, setState] = useState<"idle" | "loading" | "done">("idle");
   const [error, setError] = useState("");
+  const [link, setLink] = useState("");
+  const [copied, setCopied] = useState(false);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -39,6 +41,7 @@ export default function MasconForm({ countries }: { countries: string[] }) {
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || "Could not save your entry. Please try again.");
+      setLink(typeof json.link === "string" ? json.link : "");
       setState("done");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
@@ -57,6 +60,27 @@ export default function MasconForm({ countries }: { countries: string[] }) {
           Your entry has been successfully submitted. Best of luck! We look forward to making a special journey possible for
           your family.
         </p>
+        {link && (
+          <div className="mx-auto mt-8 max-w-md border-t border-maroon/10 pt-8">
+            <p className="text-sm text-warmbrown">
+              Our team may leave you updates about your entry. Save your private link to see them any time:
+            </p>
+            <div className="mt-5 flex flex-col justify-center gap-3 sm:flex-row">
+              <a href={link} className="btn-dark !px-6 !py-3 !text-[10px]">
+                View my entry
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  void navigator.clipboard?.writeText(link).then(() => setCopied(true));
+                }}
+                className="btn-outline !px-6 !py-3 !text-[10px]"
+              >
+                {copied ? "Link copied" : "Copy link"}
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     );
   }

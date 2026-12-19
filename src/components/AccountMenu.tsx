@@ -4,7 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { LayoutDashboard, LogIn, LogOut, UserRound } from "lucide-react";
-import { isAdminRole } from "@/lib/roles";
+
+// Set at login: whether this person has Luxakari admin access.
+const isStaff = (u: { staff?: boolean }) => !!u.staff;
 
 /** Login link when signed out; name + sign-out when signed in. */
 export default function AccountMenu({ variant = "desktop", onNavigate }: { variant?: "desktop" | "mobile"; onNavigate?: () => void }) {
@@ -49,7 +51,7 @@ export default function AccountMenu({ variant = "desktop", onNavigate }: { varia
         <UserRound className="h-3.5 w-3.5 shrink-0" />
         <span className="truncate">{firstName}</span>
       </span>
-      {isAdminRole(session.user.type) && (
+      {isStaff(session.user) && (
         <Link
           href="/admin"
           title="Admin panel"
@@ -74,7 +76,7 @@ export default function AccountMenu({ variant = "desktop", onNavigate }: { varia
         <UserRound className="h-4 w-4" />
         Signed in as {name}
       </span>
-      {isAdminRole(session.user.type) && (
+      {isStaff(session.user) && (
         <Link
           href="/admin"
           onClick={onNavigate}

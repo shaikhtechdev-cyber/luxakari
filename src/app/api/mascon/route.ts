@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { BEDROOMS, FAMILY_SIZES, UMRAH_TIMING, WITH_FAMILY } from "@/lib/mascon";
 import { MasconLead } from "@/models/MasconLead";
+import { brandEmail, escapeHtml, sendEmail } from "@/lib/email";
+import { leadPageUrl, newLeadToken } from "@/lib/lead-link";
+import { regionForCountry } from "@/lib/rbac";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -51,9 +54,25 @@ export async function POST(request: Request) {
     if (await MasconLead.exists({ email: lead.email })) {
       return NextResponse.json({ error: "This email address is already registered for the lucky draw." }, { status: 409 });
     }
-    await MasconLead.create(lead);
+    const token = newLeadToken();
+    // Route to the sales region for their country (others wait for a Super Admin).
+    await MasconLead.create({ ...lead, token, region: regionForCountry(lead.country) });
+    const link = leadPageUrl(token);
 
-    return NextResponse.json({ success: true }, { status: 201 });
+    // Confirmation with their private link; skipped quietly if email isn't set up.
+    await sendEmail({
+      to: lead.email,
+      subject: "Your Luxakari MASCON 2026 lucky draw entry",
+      html: brandEmail(
+        "Thank You for Participating!",
+        `<p>Dear ${escapeHtml(lead.name)},</p>
+<p>Your entry for the Luxakari Family Umrah / Lux Ziyara lucky draw has been received. Best of luck!</p>
+<p>Our team may leave you updates about your entry. You can see them at any time on your private page:</p>`,
+        { label: "View my entry", href: link },
+      ),
+    });
+
+    return NextResponse.json({ success: true, link }, { status: 201 });
   } catch (err: unknown) {
     if ((err as { code?: number })?.code === 11000) {
       return NextResponse.json({ error: "This email address is already registered for the lucky draw." }, { status: 409 });

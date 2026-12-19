@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isValidObjectId } from "mongoose";
-import { requireAdminApi } from "@/lib/admin";
+import { bookingScope, requireAdminApi } from "@/lib/admin";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Booking } from "@/models/Booking";
 import { BOOKING_STATUSES, type BookingStatus } from "@/types/booking";
@@ -12,7 +12,7 @@ type Ctx = { params: { id: string } };
 
 /** PATCH { status?, notes? } — update a booking and record who changed it. */
 export async function PATCH(request: Request, { params }: Ctx) {
-  const auth = await requireAdminApi();
+  const auth = await requireAdminApi("bookings.edit");
   if ("response" in auth) return auth.response;
   if (!isValidObjectId(params.id)) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
@@ -36,8 +36,8 @@ export async function PATCH(request: Request, { params }: Ctx) {
   if (!history.length) return NextResponse.json({ error: "Nothing to update" }, { status: 400 });
 
   await connectToDatabase();
-  const updated = await Booking.findByIdAndUpdate(
-    params.id,
+  const updated = await Booking.findOneAndUpdate(
+    { _id: params.id, ...bookingScope(auth.access) },
     { $set: set, $push: { history: { $each: history } } },
     { new: true },
   ).lean();
@@ -47,7 +47,8 @@ export async function PATCH(request: Request, { params }: Ctx) {
 
 /** DELETE — admins only; removes the booking permanently. */
 export async function DELETE(_request: Request, { params }: Ctx) {
-  const auth = await requireAdminApi();
+  // Super Admins only.
+  const auth = await requireAdminApi("bookings.delete");
   if ("response" in auth) return auth.response;
   if (!isValidObjectId(params.id)) return NextResponse.json({ error: "Not found" }, { status: 404 });
 

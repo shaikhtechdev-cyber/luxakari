@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { getAdminSession } from "@/lib/admin";
+import { bookingScope, getAdmin, leadScope } from "@/lib/admin";
+import { REGIONS, REGION_LABEL, can, type Access } from "@/lib/rbac";
 import { BEDROOMS, UMRAH_TIMING } from "@/lib/mascon";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Booking } from "@/models/Booking";
@@ -14,29 +15,40 @@ export const dynamic = "force-dynamic";
 type Row = { _id: string | null; n: number };
 const DAY = 24 * 60 * 60 * 1000;
 
-async function load() {
+async function load(access: Access) {
   await connectToDatabase();
   const now = Date.now();
   const weekAgo = new Date(now - 7 * DAY);
   const dayAgo = new Date(now - DAY);
-  const count = (field: string) => [{ $group: { _id: `$${field}`, n: { $sum: 1 } } }, { $sort: { n: -1 as const } }];
+  // Everything below is limited to what this person may see.
+  const b = bookingScope(access);
+  const l = leadScope(access);
+  const count = (scope: object, field: string) => [
+    { $match: scope },
+    { $group: { _id: `$${field}`, n: { $sum: 1 } } },
+    { $sort: { n: -1 as const } },
+  ];
 
   const [
     bookingsTotal, bookingsWeek, bookingsByStatus, bookingsByProperty, recentBookings,
     leadsTotal, leadsDay, leadsWeek, leadsByBedrooms, leadsByTiming, leadsByCountry, recentLeads,
+    leadsByRegion, leadsUnassigned,
   ] = await Promise.all([
-    Booking.countDocuments({}),
-    Booking.countDocuments({ createdAt: { $gte: weekAgo } }),
-    Booking.aggregate<Row>(count("status")),
-    Booking.aggregate<Row>(count("property")),
-    Booking.find({}).sort({ createdAt: -1 }).limit(5).lean(),
-    MasconLead.countDocuments({}),
-    MasconLead.countDocuments({ createdAt: { $gte: dayAgo } }),
-    MasconLead.countDocuments({ createdAt: { $gte: weekAgo } }),
-    MasconLead.aggregate<Row>(count("bedrooms")),
-    MasconLead.aggregate<Row>(count("umrahTiming")),
-    MasconLead.aggregate<Row>(count("country")),
-    MasconLead.find({}).sort({ createdAt: -1 }).limit(5).lean(),
+    Booking.countDocuments(b),
+    Booking.countDocuments({ ...b, createdAt: { $gte: weekAgo } }),
+    Booking.aggregate<Row>(count(b, "status")),
+    Booking.aggregate<Row>(count(b, "property")),
+    Booking.find(b).sort({ createdAt: -1 }).limit(5).lean(),
+    MasconLead.countDocuments(l),
+    MasconLead.countDocuments({ ...l, createdAt: { $gte: dayAgo } }),
+    MasconLead.countDocuments({ ...l, createdAt: { $gte: weekAgo } }),
+    MasconLead.aggregate<Row>(count(l, "bedrooms")),
+    MasconLead.aggregate<Row>(count(l, "umrahTiming")),
+    MasconLead.aggregate<Row>(count(l, "country")),
+    MasconLead.find(l).sort({ createdAt: -1 }).limit(5).lean(),
+    MasconLead.aggregate<Row>(count(l, "region")),
+    // Super Admin: no region yet. Region staff: nobody assigned yet.
+    MasconLead.countDocuments(access.region ? { region: access.region, assignedTo: null } : { region: null }),
   ]);
 
   const status = Object.fromEntries(bookingsByStatus.map((r) => [r._id, r.n])) as Partial<Record<BookingStatus, number>>;
@@ -64,48 +76,75 @@ async function load() {
       ],
       byTiming: UMRAH_TIMING.map((t) => ({ label: t, n: timing.get(t) ?? 0 })),
       byCountry: leadsByCountry.slice(0, 6).map((r) => ({ label: r._id || "—", n: r.n })),
+      byRegion: [
+        ...REGIONS.map((r) => ({ label: REGION_LABEL[r], n: leadsByRegion.find((x) => x._id === r)?.n ?? 0 })),
+        { label: "No region yet", n: leadsByRegion.find((x) => !x._id)?.n ?? 0 },
+      ],
+      unassigned: leadsUnassigned,
       recent: recentLeads,
     },
   };
 }
 
 export default async function AdminOverview() {
-  // The layout already blocks non-admins; this stops the queries running for them too.
-  const session = await getAdminSession();
-  if (!session) return null;
+  // The layout already blocks people without access; this stops the queries running for them too.
+  const admin = await getAdmin();
+  if (!admin) return null;
+  const { access } = admin;
 
-  const { bookings, leads } = await load();
-  const first = session.user.name?.split(" ")[0];
+  const { bookings, leads } = await load(access);
+  const first = access.name.split(" ")[0];
+  const showBookings = can(access, "bookings.view");
+  const isAgent = access.role === "agent";
+  const scopeNote = isAgent
+    ? "Leads assigned to you"
+    : access.region
+      ? `${REGION_LABEL[access.region]} region${access.viewAll ? " · viewing all regions" : ""}`
+      : "All regions";
 
   return (
     <div>
-      <span className="section-label">Dashboard</span>
+      <span className="section-label">Dashboard · {scopeNote}</span>
       <h1 className="font-heading text-3xl text-maroon-ink sm:text-4xl">{first ? `Welcome back, ${first}` : "Overview"}</h1>
       <div className="divider-gold mt-5 w-20" />
 
-      {/* Bookings */}
-      <Group title="Bookings" href="/admin/bookings">
-        <Stat label="All bookings" value={bookings.total} />
-        <Stat label="New · awaiting reply" value={bookings.new} highlight={bookings.new > 0} />
-        <Stat label="Confirmed" value={bookings.confirmed} />
-        <Stat label="Last 7 days" value={bookings.week} />
-      </Group>
-
       {/* MASCON leads */}
-      <Group title="MASCON 2026 Leads" href="/admin/mascon">
-        <Stat label="All entries" value={leads.total} />
+      <Group title={isAgent ? "My MASCON 2026 Leads" : "MASCON 2026 Leads"} href="/admin/mascon">
+        <Stat label={isAgent ? "Assigned to me" : "All entries"} value={leads.total} />
         <Stat label="Last 24 hours" value={leads.day} highlight={leads.day > 0} />
-        <Stat label="Last 7 days" value={leads.week} />
+        {isAgent ? (
+          <Stat label="Last 7 days" value={leads.week} />
+        ) : (
+          <Stat
+            label={access.region ? "Not assigned to anyone" : "Waiting for a region"}
+            value={leads.unassigned}
+            highlight={leads.unassigned > 0}
+          />
+        )}
         <Stat label="Umrah within 3 months" value={leads.soon} />
       </Group>
+
+      {/* Bookings */}
+      {showBookings && (
+        <Group title="Bookings" href="/admin/bookings">
+          <Stat label="All bookings" value={bookings.total} />
+          <Stat label="New · awaiting reply" value={bookings.new} highlight={bookings.new > 0} />
+          <Stat label="Confirmed" value={bookings.confirmed} />
+          <Stat label="Last 7 days" value={bookings.week} />
+        </Group>
+      )}
 
       <div className="mt-10 grid gap-5 xl:grid-cols-3">
         <Bars title="Leads · interested in" rows={leads.byBedrooms} total={leads.total} />
         <Bars title="Leads · Umrah timing" rows={leads.byTiming} total={leads.total} />
-        <Bars title="Leads · top countries" rows={leads.byCountry} total={leads.total} />
+        {access.role === "super_admin" || !access.region || access.viewAll ? (
+          <Bars title="Leads · by region" rows={leads.byRegion} total={leads.total} />
+        ) : (
+          <Bars title="Leads · top countries" rows={leads.byCountry} total={leads.total} />
+        )}
       </div>
 
-      <div className="mt-5 grid gap-5 xl:grid-cols-2">
+      <div className={`mt-5 grid gap-5 ${showBookings ? "xl:grid-cols-2" : ""}`}>
         <Panel title="Latest MASCON leads" href="/admin/mascon">
           {leads.recent.length === 0 ? (
             <Empty>No entries yet.</Empty>
@@ -127,6 +166,7 @@ export default async function AdminOverview() {
           )}
         </Panel>
 
+        {showBookings && (
         <Panel title="Latest bookings" href="/admin/bookings">
           {bookings.recent.length === 0 ? (
             <Empty>No bookings yet.</Empty>
@@ -146,11 +186,14 @@ export default async function AdminOverview() {
             </ul>
           )}
         </Panel>
+        )}
       </div>
 
-      <div className="mt-5">
-        <Bars title="Bookings · by property" rows={bookings.byProperty} total={bookings.total} />
-      </div>
+      {showBookings && (
+        <div className="mt-5">
+          <Bars title="Bookings · by property" rows={bookings.byProperty} total={bookings.total} />
+        </div>
+      )}
     </div>
   );
 }

@@ -2,20 +2,24 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarCheck, LayoutDashboard, Users } from "lucide-react";
+import { CalendarCheck, LayoutDashboard, UserCog, Users } from "lucide-react";
 
-const LINKS = [
-  { href: "/admin", label: "Overview", icon: LayoutDashboard },
-  { href: "/admin/bookings", label: "Bookings", icon: CalendarCheck },
-  { href: "/admin/mascon", label: "MASCON Leads", icon: Users },
-];
+export type AdminLink = "overview" | "bookings" | "mascon" | "users";
+
+const LINKS: Record<AdminLink, { href: string; label: string; icon: typeof Users }> = {
+  overview: { href: "/admin", label: "Overview", icon: LayoutDashboard },
+  bookings: { href: "/admin/bookings", label: "Bookings", icon: CalendarCheck },
+  mascon: { href: "/admin/mascon", label: "MASCON Leads", icon: Users },
+  users: { href: "/admin/users", label: "Users & Access", icon: UserCog },
+};
 
 /** Admin navigation: a vertical list in the desktop sidebar, a scrolling row on smaller screens. */
-export default function AdminTabs() {
+export default function AdminTabs({ links }: { links: AdminLink[] }) {
   const path = usePathname();
   return (
     <nav aria-label="Admin sections" className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
-      {LINKS.map(({ href, label, icon: Icon }) => {
+      {links.map((key) => {
+        const { href, label, icon: Icon } = LINKS[key];
         const active = href === "/admin" ? path === "/admin" : path.startsWith(href);
         return (
           <Link

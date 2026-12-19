@@ -15,6 +15,7 @@ interface ListResponse {
   pageSize: number;
   stats: Record<BookingStatus | "all" | "lastWeek", number>;
   properties: string[];
+  can?: { edit: boolean; delete: boolean };
 }
 
 export default function BookingsDashboard() {
@@ -274,7 +275,13 @@ export default function BookingsDashboard() {
       )}
 
       {selected && (
-        <BookingDrawer booking={selected} onClose={() => setSelected(null)} onUpdated={onUpdated} onDeleted={onDeleted} />
+        <BookingDrawer
+          booking={selected}
+          onClose={() => setSelected(null)}
+          onUpdated={onUpdated}
+          onDeleted={onDeleted}
+          canDelete={!!data?.can?.delete}
+        />
       )}
     </div>
   );

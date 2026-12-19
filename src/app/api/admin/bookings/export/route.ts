@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { requireAdminApi } from "@/lib/admin";
+import { bookingScope, requireAdminApi } from "@/lib/admin";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Booking } from "@/models/Booking";
 import { buildBookingFilter } from "@/lib/booking-filter";
@@ -16,11 +16,11 @@ function cell(v: unknown): string {
 
 /** GET /api/admin/bookings/export — CSV of bookings matching the current filters. */
 export async function GET(request: NextRequest) {
-  const auth = await requireAdminApi();
+  const auth = await requireAdminApi("bookings.view");
   if ("response" in auth) return auth.response;
 
   await connectToDatabase();
-  const rows = await Booking.find(buildBookingFilter(request.nextUrl.searchParams)).sort({ createdAt: -1 }).limit(10000).lean();
+  const rows = await Booking.find({ $and: [bookingScope(auth.access), buildBookingFilter(request.nextUrl.searchParams)] }).sort({ createdAt: -1 }).limit(10000).lean();
 
   const header = ["Received", "Status", "Name", "Email", "Phone", "Property", "Guests", "Check-in", "Check-out", "Message", "Notes", "Amanavest user"];
   const lines = rows.map((b) =>

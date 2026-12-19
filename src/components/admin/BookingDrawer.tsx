@@ -12,9 +12,11 @@ interface Props {
   onClose: () => void;
   onUpdated: (b: BookingDTO) => void;
   onDeleted: () => void;
+  /** Only Super Admins may delete bookings. */
+  canDelete?: boolean;
 }
 
-export default function BookingDrawer({ booking, onClose, onUpdated, onDeleted }: Props) {
+export default function BookingDrawer({ booking, onClose, onUpdated, onDeleted, canDelete = false }: Props) {
   const [notes, setNotes] = useState(booking.notes ?? "");
   const [busy, setBusy] = useState<"" | "status" | "notes" | "delete">("");
   const [error, setError] = useState("");
@@ -197,16 +199,18 @@ export default function BookingDrawer({ booking, onClose, onUpdated, onDeleted }
           )}
         </div>
 
-        <div className="border-t border-maroon/10 px-6 py-4">
-          <button
-            onClick={remove}
-            disabled={busy !== ""}
-            className="flex items-center gap-2 text-sm text-dustyrose hover:text-maroon disabled:opacity-40"
-          >
-            {busy === "delete" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-            Delete booking
-          </button>
-        </div>
+        {canDelete && (
+          <div className="border-t border-maroon/10 px-6 py-4">
+            <button
+              onClick={remove}
+              disabled={busy !== ""}
+              className="flex items-center gap-2 text-sm text-dustyrose hover:text-maroon disabled:opacity-40"
+            >
+              {busy === "delete" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+              Delete booking
+            </button>
+          </div>
+        )}
       </aside>
     </div>
   );
