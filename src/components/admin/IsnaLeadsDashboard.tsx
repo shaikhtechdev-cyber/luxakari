@@ -225,8 +225,8 @@ export default function IsnaLeadsDashboard() {
 
       {/* Pipeline: click a stage to filter */}
       {stats && (
-        <div className="mt-6 overflow-x-auto">
-          <div className="flex min-w-max gap-1.5">
+        <div className="mt-6">
+          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-11">
             {ISNA_STAGES.map((s) => {
               const n = stats.byStage[s] ?? 0;
               const active = stage === s;
@@ -235,7 +235,7 @@ export default function IsnaLeadsDashboard() {
                   key={s}
                   onClick={() => setStage(active ? "" : s)}
                   aria-pressed={active}
-                  className={`min-w-[7.5rem] border px-3 py-2 text-left transition-colors ${
+                  className={`border px-3 py-2 text-left transition-colors ${
                     active ? "border-maroon bg-maroon text-cream" : "border-maroon/10 bg-ivory text-warmbrown hover:bg-white"
                   } ${n === 0 && !active ? "opacity-50" : ""}`}
                 >
@@ -350,9 +350,11 @@ export default function IsnaLeadsDashboard() {
           </div>
         ) : (
           <>
-            <table className="hidden w-full text-left text-sm lg:table">
+            {/* Desktop: the list scrolls inside its own box with the column headings pinned. */}
+            <div key={data?.page} className="scroll-thin hidden max-h-[calc(100vh-14rem)] overflow-y-auto lg:block">
+            <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-maroon/10 font-display text-[10px] uppercase tracking-[0.25em] text-dustyrose">
+                <tr className="sticky top-0 z-10 bg-ivory shadow-[0_1px_0_rgba(58,10,18,0.12)] font-display text-[10px] uppercase tracking-[0.25em] text-dustyrose">
                   <th className="w-14 px-4 py-4 font-semibold">#</th>
                   <th className="px-4 py-4 font-semibold">Name</th>
                   <th className="px-4 py-4 font-semibold">Stage</th>
@@ -423,6 +425,7 @@ export default function IsnaLeadsDashboard() {
                 ))}
               </tbody>
             </table>
+            </div>
 
             <ul className="divide-y divide-maroon/10 lg:hidden">
               {data?.items.map((l) => (

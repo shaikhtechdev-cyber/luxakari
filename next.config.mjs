@@ -5,8 +5,12 @@ const nextConfig = {
     remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
   },
   async redirects() {
-    // The MASCON form first went out at /mascon-2026; keep that link working.
-    return [{ source: "/mascon-2026", destination: "/events/mascon2026", permanent: true }];
+    // The MASCON form lives at /mascon-2026. It briefly moved to /events/mascon2026,
+    // so send any links shared from that address (form and entry pages) back here.
+    return [
+      { source: "/events/mascon2026", destination: "/mascon-2026", permanent: false },
+      { source: "/events/mascon2026/:path*", destination: "/mascon-2026/:path*", permanent: false },
+    ];
   },
 };
 

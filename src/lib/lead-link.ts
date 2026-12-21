@@ -8,4 +8,4 @@ export function siteUrl(): string {
   return (process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXTAUTH_URL || "https://luxakari.com").replace(/\/+$/, "");
 }
 
-export const leadPageUrl = (token: string) => `${siteUrl()}/events/mascon2026/entry/${token}`;
+export const leadPageUrl = (token: string) => `${siteUrl()}/mascon-2026/entry/${token}`;

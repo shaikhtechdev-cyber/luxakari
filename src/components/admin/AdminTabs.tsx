@@ -10,7 +10,7 @@ const LINKS: Record<AdminLink, { href: string; label: string; icon: typeof Users
   overview: { href: "/admin", label: "Overview", icon: LayoutDashboard },
   bookings: { href: "/admin/bookings", label: "Bookings", icon: CalendarCheck },
   mascon: { href: "/admin/mascon", label: "MASCON Leads", icon: Users },
-  isna: { href: "/admin/isna", label: "ISNA 2027", icon: Handshake },
+  isna: { href: "/admin/isna", label: "ISNA", icon: Handshake },
   users: { href: "/admin/users", label: "Users & Access", icon: UserCog },
 };
 
