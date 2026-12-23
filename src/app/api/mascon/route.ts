@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { BEDROOMS, FAMILY_SIZES, UMRAH_TIMING, WITH_FAMILY } from "@/lib/mascon";
 import { MasconLead } from "@/models/MasconLead";
-import { brandEmail, escapeHtml, sendEmail } from "@/lib/email";
+import { sendEmail } from "@/lib/email";
+import { masconThankYouEmail } from "@/lib/mascon-email";
 import { leadPageUrl, newLeadToken } from "@/lib/lead-link";
 import { regionForCountry } from "@/lib/rbac";
 
@@ -59,17 +60,11 @@ export async function POST(request: Request) {
     await MasconLead.create({ ...lead, token, region: regionForCountry(lead.country) });
     const link = leadPageUrl(token);
 
-    // Confirmation with their private link; skipped quietly if email isn't set up.
+    // Thank-you email with the report and their private link; skipped quietly if email isn't set up.
     await sendEmail({
       to: lead.email,
-      subject: "Your Luxakari MASCON 2026 lucky draw entry",
-      html: brandEmail(
-        "Thank You for Participating!",
-        `<p>Dear ${escapeHtml(lead.name)},</p>
-<p>Your entry for the Luxakari Family Umrah / Lux Ziyara lucky draw has been received. Best of luck!</p>
-<p>Our team may leave you updates about your entry. You can see them at any time on your private page:</p>`,
-        { label: "View my entry", href: link },
-      ),
+      subject: "Thank you for your interest in Luxakari",
+      html: masconThankYouEmail({ name: lead.name, entryLink: link }),
     });
 
     return NextResponse.json({ success: true, link }, { status: 201 });

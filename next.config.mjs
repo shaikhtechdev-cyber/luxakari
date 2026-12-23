@@ -10,6 +10,8 @@ const nextConfig = {
     return [
       { source: "/events/mascon2026", destination: "/mascon-2026", permanent: false },
       { source: "/events/mascon2026/:path*", destination: "/mascon-2026/:path*", permanent: false },
+      // Madinah report (Jan 2027) sent in the MASCON thank-you email. Temporary, so the PDF can be swapped later.
+      { source: "/ksa/report/madinah-jan-2027", destination: "/reports/luxakari-madinah-report-jan-2027.pdf", permanent: false },
     ];
   },
 };
