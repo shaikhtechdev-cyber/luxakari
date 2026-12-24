@@ -43,7 +43,7 @@ export default async function LeadEntryPage({ params }: { params: { token: strin
           </h1>
           <div className="divider-gold mx-auto mt-6 w-20" />
           <p className="mx-auto mt-6 max-w-xl text-warmbrown">
-            Your entry for the Luxakari Family Umrah / Lux Ziyara lucky draw is confirmed. Updates from our team appear on
+            Your entry for the Luxakari one-week penthouse stay lucky draw is confirmed. Updates from our team appear on
             this page.
           </p>
         </header>

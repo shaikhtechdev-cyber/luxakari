@@ -39,7 +39,7 @@ export function masconThankYouEmail(opts: { name: string; entryLink: string; rep
   ${button}
   <tr><td style="padding:28px 0 0;font-size:15px;line-height:1.65;color:#4A2A22">
     <p style="margin:0 0 12px">Dear ${escapeHtml(opts.name)},</p>
-    <p style="margin:0 0 12px">Thank you for visiting Luxakari at MASCON 2026. Your entry for the Luxakari Family Umrah / Lux Ziyara lucky draw has been received. Best of luck!</p>
+    <p style="margin:0 0 12px">Thank you for visiting Luxakari at MASCON 2026. Your entry for the Luxakari one-week penthouse stay lucky draw has been received. Best of luck!</p>
     <p style="margin:0">Our team may leave you updates about your entry. You can see them at any time on your <a href="${escapeHtml(opts.entryLink)}" style="color:#A8664A">private page</a>.</p>
   </td></tr>
   <tr><td style="padding:36px 0 0;border-bottom:1px solid #E8DDD2"></td></tr>
