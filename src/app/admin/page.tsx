@@ -171,7 +171,7 @@ export default async function AdminOverview() {
                   <span className="min-w-0">
                     <span className="block truncate font-semibold text-maroon-ink">{l.name}</span>
                     <span className="block truncate text-xs text-taupe">
-                      {[l.city, l.country].filter(Boolean).join(", ")} · {l.familySize}
+                      {[[l.city, l.country].filter(Boolean).join(", "), l.travelWith || l.familySize].filter(Boolean).join(" · ")}
                       {l.bedrooms ? ` · ${l.bedrooms}` : ""}
                     </span>
                   </span>

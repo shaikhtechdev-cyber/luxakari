@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
 
   const header = [
     "Received", "Full name", "Email", "WhatsApp / Contact", "Country", "City",
-    "Family members", "Umrah timing", "Travelling with family", "Interested in", "Lucky draw",
+    "Travelling for Umrah with", "Family members", "Umrah timing", "Travelling with family", "Interested in", "Lucky draw",
     "Info accurate", "Agreed T&Cs", "Agreed to contact", "Region", "Assigned to", "Comments", "Latest comment",
   ];
   const lines = rows.map((r) => {
@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
     return [
       new Date(r.createdAt).toISOString(),
       r.name, r.email, r.phone, r.country, r.city,
-      r.familySize, r.umrahTiming, r.withFamily, r.bedrooms || "Not asked", yes(r.luckyDraw),
+      r.travelWith || "", r.familySize || "", r.umrahTiming, r.withFamily, r.bedrooms || "Not asked", yes(r.luckyDraw),
       yes(r.consentAccurate), yes(r.consentTerms), yes(r.consentContact),
       r.region ? REGION_LABEL[r.region] : "Unassigned", r.assignedTo?.name ?? "",
       r.comments?.length ?? 0, last ? `${last.byName}: ${last.text}` : "",

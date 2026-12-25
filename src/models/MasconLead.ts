@@ -18,7 +18,10 @@ export interface IMasconLead {
   phone: string;
   country: string;
   city: string;
+  /** Early entries only (replaced by travelWith). */
   familySize: string;
+  /** Family, Friends or Umrah Group. Empty on early entries. */
+  travelWith: string;
   umrahTiming: string;
   withFamily: string;
   bedrooms: string;
@@ -54,7 +57,8 @@ const masconLeadSchema = new Schema<IMasconLead>(
     phone: { type: String, required: true, trim: true },
     country: { type: String, required: true, trim: true },
     city: { type: String, default: "", trim: true },
-    familySize: { type: String, required: true },
+    familySize: { type: String, default: "" },
+    travelWith: { type: String, default: "" },
     umrahTiming: { type: String, required: true },
     withFamily: { type: String, required: true },
     // Added after launch, so early entries have no answer.

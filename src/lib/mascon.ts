@@ -1,7 +1,10 @@
 // MASCON 2026 lucky-draw form: answer options shared by the public form, the
 // submit API (validation) and the admin leads tab. No server-only imports here.
 
+// Asked on early entries only; kept so their answers still show.
 export const FAMILY_SIZES = ["1–2 members", "3–4 members", "5–6 members", "7–10 members", "More than 10 members"] as const;
+
+export const TRAVEL_WITH = ["Family", "Friends", "Umrah Group"] as const;
 
 export const UMRAH_TIMING = [
   "Within the next 3 months",

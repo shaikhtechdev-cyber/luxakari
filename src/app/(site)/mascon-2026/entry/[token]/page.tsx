@@ -25,7 +25,8 @@ export default async function LeadEntryPage({ params }: { params: { token: strin
 
   const updates = lead.comments.filter((c) => c.public).sort((a, b) => +new Date(b.at) - +new Date(a.at));
   const details: [string, string][] = [
-    ["Family members", lead.familySize],
+    ["Travelling for Umrah with", lead.travelWith || "—"],
+    ...(lead.familySize ? ([["Family members", lead.familySize]] as [string, string][]) : []),
     ["Planning Umrah", lead.umrahTiming],
     ["Travelling with family", lead.withFamily],
     ["Interested in", lead.bedrooms || "—"],

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
-import { BEDROOMS, FAMILY_SIZES, UMRAH_TIMING, WITH_FAMILY } from "@/lib/mascon";
+import { BEDROOMS, TRAVEL_WITH, UMRAH_TIMING, WITH_FAMILY } from "@/lib/mascon";
 import { MasconLead } from "@/models/MasconLead";
 import { sendEmail } from "@/lib/email";
 import { masconThankYouEmail } from "@/lib/mascon-email";
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
       phone: str(body.phone, 40),
       country: str(body.country, 80),
       city: str(body.city, 80),
-      familySize: oneOf(body.familySize, FAMILY_SIZES),
+      travelWith: oneOf(body.travelWith, TRAVEL_WITH),
       umrahTiming: oneOf(body.umrahTiming, UMRAH_TIMING),
       withFamily: oneOf(body.withFamily, WITH_FAMILY),
       bedrooms: oneOf(body.bedrooms, BEDROOMS),
@@ -44,7 +44,7 @@ export async function POST(request: Request) {
     if (!EMAIL.test(lead.email)) {
       return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
     }
-    if (!lead.familySize || !lead.umrahTiming || !lead.withFamily || !lead.bedrooms) {
+    if (!lead.travelWith || !lead.umrahTiming || !lead.withFamily || !lead.bedrooms) {
       return NextResponse.json({ error: "Please answer all the Umrah & family travel questions." }, { status: 400 });
     }
     if (!lead.luckyDraw || !lead.consentAccurate || !lead.consentTerms || !lead.consentContact) {

@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
-import { BEDROOMS, FAMILY_SIZES, UMRAH_TIMING, WITH_FAMILY } from "@/lib/mascon";
+import { BEDROOMS, TRAVEL_WITH, UMRAH_TIMING, WITH_FAMILY } from "@/lib/mascon";
 
 const LABEL = "mb-2 block font-display text-[10px] font-semibold uppercase tracking-[0.25em] text-gold-dark";
 
@@ -28,7 +28,7 @@ export default function MasconForm({ countries }: { countries: string[] }) {
           phone: f.get("phone"),
           country: f.get("country"),
           city: f.get("city"),
-          familySize: f.get("familySize"),
+          travelWith: f.get("travelWith"),
           umrahTiming: f.get("umrahTiming"),
           withFamily: f.get("withFamily"),
           bedrooms: f.get("bedrooms"),
@@ -133,9 +133,9 @@ export default function MasconForm({ countries }: { countries: string[] }) {
       <Section n="2" title="Umrah & Family Travel Details">
         <div className="space-y-8">
           <Choices
-            name="familySize"
-            question="6. How many family members (including yourself) are planning to perform Umrah? *"
-            options={FAMILY_SIZES}
+            name="travelWith"
+            question="6. You are planning to travel for Umrah with? *"
+            options={TRAVEL_WITH}
           />
           <Choices name="umrahTiming" question="7. When are you planning to perform Umrah? *" options={UMRAH_TIMING} />
           <Choices name="withFamily" question="8. Are you planning to travel with your family? *" options={WITH_FAMILY} />

@@ -27,6 +27,7 @@ interface Lead {
   country: string;
   city: string;
   familySize: string;
+  travelWith: string;
   umrahTiming: string;
   withFamily: string;
   bedrooms?: string;
@@ -291,7 +292,7 @@ export default function MasconLeadsDashboard() {
                       <td className="px-5 py-4">
                         <span className="block font-semibold text-maroon-ink">{l.name}</span>
                         <span className="block text-xs text-taupe">
-                          {where(l)} · {l.familySize}
+                          {[where(l), l.travelWith || l.familySize].filter(Boolean).join(" · ")}
                         </span>
                       </td>
                       <td className="whitespace-nowrap px-5 py-4">{l.bedrooms || <span className="text-taupe">—</span>}</td>
@@ -472,7 +473,8 @@ function Details({
     ["WhatsApp / Contact", l.phone],
     ["Country", l.country],
     ["City", l.city || "—"],
-    ["Family members", l.familySize],
+    ["Travelling for Umrah with", l.travelWith || "Not asked (entered before this question)"],
+    ...(l.familySize ? ([["Family members", l.familySize]] as [string, string][]) : []),
     ["Umrah timing", l.umrahTiming],
     ["Travelling with family", l.withFamily],
     ["Interested in", l.bedrooms || "Not asked (entered before this question)"],
