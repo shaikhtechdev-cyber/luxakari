@@ -139,7 +139,7 @@ export default function MasconForm({ countries }: { countries: string[] }) {
           />
           <Choices name="umrahTiming" question="7. When are you planning to perform Umrah? *" options={UMRAH_TIMING} />
           <Choices name="withFamily" question="8. Are you planning to travel with your family? *" options={WITH_FAMILY} />
-          <Choices name="bedrooms" question="9. Which residence size are you interested in? *" options={BEDROOMS} />
+          <Choices name="bedrooms" question="9. If interested to purchase property in Madinah or Makkah, which residence size are you interested in? *" options={BEDROOMS} />
         </div>
       </Section>
 
@@ -157,7 +157,18 @@ export default function MasconForm({ countries }: { countries: string[] }) {
           </legend>
           <div className="space-y-3">
             <Check name="consentAccurate">I confirm that the information provided is accurate.</Check>
-            <Check name="consentTerms">I agree to the lucky draw terms and conditions.</Check>
+            <Check name="consentTerms">
+              I agree to the lucky draw{" "}
+              <a
+                href="/legal/mascon-2026-lucky-draw-terms.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-maroon-ink underline decoration-copper underline-offset-4 hover:text-copper"
+              >
+                terms and conditions
+              </a>
+              .
+            </Check>
             <Check name="consentContact">I agree to be contacted by Luxakari regarding the lucky draw.</Check>
           </div>
         </fieldset>
