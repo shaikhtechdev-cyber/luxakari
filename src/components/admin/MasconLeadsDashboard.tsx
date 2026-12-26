@@ -2,7 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import {
-  ChevronDown, ChevronLeft, ChevronRight, Download, Eye, EyeOff, Link2, Loader2, Mail, MessageCircle,
+  ChevronDown, ChevronLeft, ChevronRight, Download, Eye, EyeOff, FileText, Link2, Loader2, Mail, MessageCircle,
   RefreshCw, Search, Send, Trash2,
 } from "lucide-react";
 import { BEDROOMS, UMRAH_TIMING } from "@/lib/mascon";
@@ -240,6 +240,11 @@ export default function MasconLeadsDashboard() {
           {viewer?.can.export && (
             <a href={`/api/admin/mascon/export?${params()}`} className="btn-dark !px-5 !py-3">
               <Download className="h-4 w-4" /> CSV
+            </a>
+          )}
+          {viewer?.can.export && (
+            <a href={`/api/admin/mascon/export/pdf?${params()}`} className="btn-dark !px-5 !py-3">
+              <FileText className="h-4 w-4" /> PDF
             </a>
           )}
         </div>
